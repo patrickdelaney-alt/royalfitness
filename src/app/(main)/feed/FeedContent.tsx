@@ -11,6 +11,7 @@ import PostCard from "@/components/post-card";
 import OnboardingModal, { shouldShowOnboarding } from "@/components/onboarding-modal";
 import ReferralAttributionBanner from "@/components/referral-attribution-banner";
 import PendingPostCard from "@/components/pending-post-card";
+import PullToRefresh from "@/components/pull-to-refresh";
 import { PENDING_POST_RECONCILIATION_MS, usePendingPostsStore } from "@/store/pending-posts";
 import { insertCreatedPost, reconcileFeedItems, type ReconciliationPage } from "@/lib/feed-reconciliation";
 
@@ -136,6 +137,16 @@ export default function FeedContent() {
       revalidate: (_page, key) => typeof key === "string" && !key.includes("cursor="),
     });
   }, [mutate]);
+
+  // Pull-to-refresh: same page-one-only reload as resume, but returns the
+  // promise so the spinner stays up until fresh posts arrive.
+  const refreshFeed = useCallback(
+    () =>
+      mutate(undefined, {
+        revalidate: (_page, key) => typeof key === "string" && !key.includes("cursor="),
+      }),
+    [mutate]
+  );
 
   // Native shells surface resume as visibility/focus/pageshow events. Refresh
   // at most once per 30 seconds, and never disturb already-loaded cursor pages.
@@ -310,6 +321,7 @@ export default function FeedContent() {
     {showOnboarding && (
       <OnboardingModal onClose={() => setShowOnboarding(false)} />
     )}
+    <PullToRefresh onRefresh={refreshFeed} />
     <div className="max-w-lg mx-auto px-4 pt-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">

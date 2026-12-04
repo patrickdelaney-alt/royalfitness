@@ -1256,6 +1256,7 @@ function FullPostCard({
       });
       if (res.ok) {
         const newComment: Comment = await res.json();
+        void lightImpact();
         setComments((prev) => [...prev, newComment]);
         setCommentCount((c) => c + 1);
         setCommentText("");

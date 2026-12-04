@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import OnboardingTopBar from "@/components/onboarding/OnboardingTopBar";
 import RPrimaryBtn from "@/components/onboarding/RPrimaryBtn";
 import RAvatar from "@/components/onboarding/RAvatar";
+import { lightImpact } from "@/lib/haptics";
 
 interface Suggestion { id: string; name: string | null; username: string; avatarUrl: string | null; postTypes: string[]; }
 
@@ -23,6 +24,7 @@ export default function FollowPage() {
   }, []);
 
   function toggle(id: string) {
+    if (!followed.has(id)) void lightImpact();
     setFollowed(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
   }
 
