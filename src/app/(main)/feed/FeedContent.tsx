@@ -8,7 +8,6 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { HiSearch } from "react-icons/hi";
 import PostCard from "@/components/post-card";
-import RecommendationCard from "@/components/recommendation-card";
 import OnboardingModal, { shouldShowOnboarding } from "@/components/onboarding-modal";
 import ReferralAttributionBanner from "@/components/referral-attribution-banner";
 import PendingPostCard from "@/components/pending-post-card";
@@ -364,9 +363,6 @@ export default function FeedContent() {
           );
         })}
       </div>
-
-      {/* Recommendation card — shown above posts, dismissible for the day */}
-      <RecommendationCard />
 
       {/* Posts */}
       {isLoading ? (

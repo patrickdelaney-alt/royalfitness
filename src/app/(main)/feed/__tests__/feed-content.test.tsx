@@ -40,10 +40,6 @@ jest.mock("react-hot-toast", () => ({
 }));
 
 // Children own their own data fetching; they are covered by their own suites.
-jest.mock("@/components/recommendation-card", () => ({
-  __esModule: true,
-  default: () => null,
-}));
 jest.mock("@/components/referral-attribution-banner", () => ({
   __esModule: true,
   default: () => null,
