@@ -38,6 +38,36 @@ export async function GET(req: NextRequest) {
       nextCursor = nextItem?.id;
     }
 
+    // Older COMMENT notifications were saved without the comment text.
+    // Look it up so they show what was said instead of the post caption.
+    const missingText = notifications.filter(
+      (n) => n.type === "COMMENT" && !n.body && n.actorId && n.postId
+    );
+    if (missingText.length > 0) {
+      const comments = await prisma.comment.findMany({
+        where: {
+          OR: missingText.map((n) => ({
+            authorId: n.actorId as string,
+            postId: n.postId as string,
+          })),
+        },
+        select: { text: true, authorId: true, postId: true, createdAt: true },
+        orderBy: { createdAt: "desc" },
+      });
+      for (const n of missingText) {
+        // Newest comment by this person on this post made at (or just
+        // before) the moment the notification was created.
+        const cutoff = n.createdAt.getTime() + 5000;
+        const match = comments.find(
+          (c) =>
+            c.authorId === n.actorId &&
+            c.postId === n.postId &&
+            c.createdAt.getTime() <= cutoff
+        );
+        if (match) n.body = match.text.slice(0, 200);
+      }
+    }
+
     const unreadCount = await prisma.notification.count({
       where: { recipientId: session.user.id, read: false },
     });

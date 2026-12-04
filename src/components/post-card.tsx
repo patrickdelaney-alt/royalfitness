@@ -1903,12 +1903,13 @@ function FullPostCard({
                 className="w-full max-h-96 object-cover"
               />
             ) : (
+              // Fixed 4:5 frame (capped at 384px) reserves the photo's space
+              // before it loads, so the card doesn't jump when it arrives.
               <img
                 src={post.mediaUrl}
                 alt="Post media"
                 loading="lazy"
-                className="w-full max-h-96 object-cover"
-                style={{ maxHeight: "384px" }}
+                className="block w-full aspect-[4/5] max-h-96 object-cover bg-[#EDE8DE]"
               />
             )}
           </div>
