@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 // Internal/test accounts that should never be suggested to real users.
 // Matched case-insensitively against username.
-const HIDDEN_FROM_SUGGESTIONS = ["test"];
+const HIDDEN_FROM_SUGGESTIONS = ["test", "instinct_test_5je06e"];
 
 // GET /api/users/suggested — All public users ranked by total post count, excluding followed/blocked
 export async function GET() {
