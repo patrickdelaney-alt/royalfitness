@@ -196,6 +196,8 @@ export async function POST(
             recipientId: post.authorId,
             actorId: userId,
             postId,
+            // Store the comment so the notification can show what was said
+            body: parsed.data.text.slice(0, 200),
           },
         });
       } catch (err) {

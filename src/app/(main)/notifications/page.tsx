@@ -301,10 +301,16 @@ export default function NotificationsPage() {
                     )}
                     {getNotificationAction(notification)}
                   </p>
-                  {notification.post?.caption && (
-                    <p className="text-xs text-muted mt-0.5 truncate">
-                      {notification.post.caption}
+                  {notification.type === "COMMENT" && notification.body ? (
+                    <p className="text-xs text-foreground/70 mt-0.5 truncate">
+                      &ldquo;{notification.body}&rdquo;
                     </p>
+                  ) : (
+                    notification.post?.caption && (
+                      <p className="text-xs text-muted mt-0.5 truncate">
+                        {notification.post.caption}
+                      </p>
+                    )
                   )}
                   <p className="text-xs text-muted mt-0.5">
                     {timeAgo(notification.createdAt)}

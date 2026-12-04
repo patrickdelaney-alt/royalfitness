@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { safeAuth } from "@/lib/safe-auth";
 import { prisma } from "@/lib/prisma";
 
+// Internal/test accounts that should never be suggested to real users.
+// Matched case-insensitively against username.
+const HIDDEN_FROM_SUGGESTIONS = ["test"];
+
 // GET /api/users/suggested — All public users ranked by total post count, excluding followed/blocked
 export async function GET() {
   try {
@@ -37,6 +41,9 @@ export async function GET() {
       where: {
         id: { notIn: excludedIds },
         isPrivate: false,
+        NOT: HIDDEN_FROM_SUGGESTIONS.map((username) => ({
+          username: { equals: username, mode: "insensitive" as const },
+        })),
       },
       select: {
         id: true,
