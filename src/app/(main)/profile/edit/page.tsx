@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { HiArrowLeft, HiCamera } from "react-icons/hi";
 import { compressImage } from "@/lib/compress-image";
+import { forgetThisPhone } from "@/lib/push-client";
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -129,6 +130,7 @@ export default function EditProfilePage() {
         setError("Failed to delete account");
         return;
       }
+      await forgetThisPhone();
       await signOut({ callbackUrl: "/signin" });
     } catch {
       setError("Something went wrong");

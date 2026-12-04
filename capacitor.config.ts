@@ -12,6 +12,10 @@ const config: CapacitorConfig = {
     cleartext: false,
   },
   plugins: {
+    PushNotifications: {
+      // Show notifications even while Royal is open on screen.
+      presentationOptions: ['badge', 'sound', 'alert'],
+    },
     // Native Google Sign-In (see src/lib/native-google.ts). Only Google is
     // bundled; the others stay off to keep the app small.
     SocialLogin: {

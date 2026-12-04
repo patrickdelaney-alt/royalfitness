@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { safeAuth } from "@/lib/safe-auth";
 import { prisma } from "@/lib/prisma";
+import { pushForEvent } from "@/lib/push-notify";
 import { commentSchema } from "@/lib/validations";
 
 // GET /api/posts/[id]/comments — Get paginated comments for a post
@@ -203,6 +204,16 @@ export async function POST(
       } catch (err) {
         console.error("Failed to create comment notification:", err);
       }
+      // Also send to their phone (after the response, so it never slows this down)
+      after(() =>
+        pushForEvent({
+          type: "COMMENT",
+          recipientId: post.authorId,
+          actorId: userId,
+          postId,
+          commentText: parsed.data.text,
+        })
+      );
     }
 
     return NextResponse.json(comment, { status: 201 });

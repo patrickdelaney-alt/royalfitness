@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { pushForEvent } from "@/lib/push-notify";
 
 // POST /api/referral-links/[id]/purchase
 //
@@ -38,15 +39,19 @@ export async function POST(
       ? body.productName.trim()
       : "your item";
 
+  const notificationBody = `Someone used your ${productName} link.`;
   await prisma.notification.create({
     data: {
       type: "REFERRAL_PURCHASE",
       recipientId: link.userId,
       actorId: null, // buyer is anonymous
       referralLinkId: link.id,
-      body: `Someone used your ${productName} link.`,
+      body: notificationBody,
     },
   });
+  after(() =>
+    pushForEvent({ type: "REFERRAL_PURCHASE", recipientId: link.userId, body: notificationBody })
+  );
 
   return NextResponse.json({ ok: true });
 }

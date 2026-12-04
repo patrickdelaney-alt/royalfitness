@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { BOTTOM_NAV_HEIGHT } from "@/components/bottom-nav.constants";
 import { NotificationCountProvider } from "@/components/notification-count-provider";
 import { FoundingMemberGate } from "@/components/founding-member-gate";
+import PushManager from "@/components/push-manager";
 
 // Auth check requires request headers — never cache this layout statically.
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function MainLayout({
           <Suspense fallback={<div style={{ height: BOTTOM_NAV_HEIGHT }} />}>
             <BottomNav />
           </Suspense>
+          <PushManager />
         </div>
       </FoundingMemberGate>
     </NotificationCountProvider>

@@ -6,6 +6,7 @@ import { HiArrowLeft, HiPlus, HiTrash, HiPhotograph, HiX, HiPlay, HiLightningBol
 import toast from "react-hot-toast";
 import { compressImage } from "@/lib/compress-image";
 import { successNotification } from "@/lib/haptics";
+import { markReadyToAskForPush } from "@/lib/push-client";
 import { parseEmbedUrl, type EmbedProvider } from "@/lib/embed-parser";
 import { isCapacitorNative, openExternalLink } from "@/lib/link-handler";
 import { photoPrompts } from "@/lib/photo-prompts";
@@ -1337,6 +1338,8 @@ export default function CreatePostContent() {
       addPendingPost(confirmedPost);
       clearDraft();
       successNotification();
+      // First good moment to offer notifications (iOS app only; no-op elsewhere)
+      markReadyToAskForPush();
       setSuccessPost({ id: created.id, type: created.type as PostType });
     } catch {
       setError("Something went wrong");
