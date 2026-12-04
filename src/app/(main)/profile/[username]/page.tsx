@@ -9,6 +9,7 @@ import QRCode from "qrcode";
 import FollowListModal from "@/components/follow-list-modal";
 import UserCatalogSection from "@/components/user-catalog-section";
 import { lightImpact } from "@/lib/haptics";
+import { forgetThisPhone } from "@/lib/push-client";
 import { isCapacitorNative, openExternalLink } from "@/lib/link-handler";
 import toast from "react-hot-toast";
 import { FoundingMemberBadge } from "@/components/founding-member-badge";
@@ -288,7 +289,7 @@ export default function ProfilePage() {
         <p style={{ color: "var(--text-muted)" }}>User not found</p>
         {session && (
           <button
-            onClick={() => signOut({ callbackUrl: "/signin" })}
+            onClick={async () => { await forgetThisPhone(); await signOut({ callbackUrl: "/signin" }); }}
             className="mt-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-medium mx-auto"
             style={{ background: "rgba(36,63,22,0.04)", border: "1px solid rgba(36,63,22,0.10)", color: "var(--text-muted)" }}
           >
@@ -409,7 +410,7 @@ export default function ProfilePage() {
               Edit Profile
             </Link>
             <button
-              onClick={() => signOut({ callbackUrl: "/signin" })}
+              onClick={async () => { await forgetThisPhone(); await signOut({ callbackUrl: "/signin" }); }}
               className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-medium transition-colors"
               style={{ background: "rgba(36,63,22,0.04)", border: "1px solid rgba(36,63,22,0.10)", color: "var(--text-muted)" }}
             >

@@ -1,8 +1,9 @@
 // @ts-nocheck
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { safeAuth } from "@/lib/safe-auth";
 import { prisma } from "@/lib/prisma";
+import { pushForEvent } from "@/lib/push-notify";
 
 // GET /api/social/follow-requests - Get pending follow requests for the current user
 export async function GET() {
@@ -48,6 +49,7 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const actorId = session.user.id;
 
     const { requestId } = await req.json();
 
@@ -99,6 +101,9 @@ export async function POST(req: NextRequest) {
         actorId: session.user.id,
       },
     }).catch((err) => console.error("Failed to create follow-accept notification:", err));
+    after(() =>
+      pushForEvent({ type: "FOLLOW", recipientId: followRequest.senderId, actorId })
+    );
 
     return NextResponse.json({ follow, message: "Follow request accepted" });
   } catch (error) {

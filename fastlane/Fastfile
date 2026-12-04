@@ -20,32 +20,44 @@ platform :ios do
 
   # ─── Lane: build ─────────────────────────────────────────────────────────────
   # Build the Capacitor iOS project and produce a signed .ipa.
+  # The CI workflow has already imported the distribution certificate into
+  # build.keychain (see .github/workflows/ios-deploy.yml).
   # Required GitHub secrets (beyond the API key above):
-  #   CERTIFICATE_P12_BASE64   - base64 of the Distribution .p12 certificate
-  #   CERTIFICATE_PASSWORD     - password protecting the .p12
+  #   CERTIFICATE_P12_BASE64      - base64 of the Distribution .p12 certificate
+  #   CERTIFICATE_PASSWORD        - password protecting the .p12
   #   PROVISIONING_PROFILE_BASE64 - base64 of the App Store .mobileprovision
-  lane :build do
-    # Import distribution certificate into the CI keychain
-    import_certificate(
-      certificate_path:     "certificate.p12",
-      certificate_password: ENV["CERTIFICATE_PASSWORD"],
-      keychain_name:        "build.keychain",
-      keychain_password:    "ci"
-    )
-
-    # Install provisioning profile
+  #   PROVISIONING_PROFILE_NAME   - that profile's name as shown on Apple's site
+  #   APPLE_TEAM_ID               - 10-character Team ID
+  lane :build do |options|
     install_provisioning_profile(path: "profile.mobileprovision")
 
-    # Build the Xcode project
+    # The project is set to Automatic signing for local Xcode use. CI has no
+    # Apple ID session, so switch the App target (only) to manual signing
+    # with the distribution certificate + profile from secrets.
+    update_code_signing_settings(
+      path:                  "ios/App/App.xcodeproj",
+      targets:               ["App"],
+      build_configurations:  ["Release"],
+      use_automatic_signing: false,
+      team_id:               ENV["APPLE_TEAM_ID"],
+      code_sign_identity:    "Apple Distribution",
+      profile_name:          ENV["PROVISIONING_PROFILE_NAME"]
+    )
+
+    build_number = options[:build_number]
     build_app(
-      workspace:             "ios/App/App.xcworkspace",
+      # Capacitor 8 uses Swift Package Manager — there is no .xcworkspace.
+      project:               "ios/App/App.xcodeproj",
       scheme:                "App",
       configuration:         "Release",
       export_method:         "app-store",
       output_directory:      "build",
       output_name:           "Royal.ipa",
       clean:                 true,
+      xcargs:                build_number ? "CURRENT_PROJECT_VERSION=#{build_number}" : nil,
       export_options: {
+        signingStyle: "manual",
+        teamID: ENV["APPLE_TEAM_ID"],
         provisioningProfiles: {
           "com.royalwellness.app" => ENV["PROVISIONING_PROFILE_NAME"]
         }
@@ -57,7 +69,15 @@ platform :ios do
   # Build + upload to TestFlight so Apple can process it for App Store review.
   lane :deploy do
     api_key = app_store_connect_api_key_from_env
-    build
+
+    # Every upload needs a build number higher than the last one Apple has.
+    latest = latest_testflight_build_number(
+      api_key:              api_key,
+      app_identifier:       "com.royalwellness.app",
+      initial_build_number: 0
+    )
+    build(build_number: latest.to_i + 1)
+
     upload_to_testflight(
       api_key:           api_key,
       ipa:               "build/Royal.ipa",

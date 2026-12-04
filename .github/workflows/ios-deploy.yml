@@ -1,18 +1,9 @@
 name: iOS Build & Deploy
 
-# Run manually from the GitHub Actions tab, or automatically on pushes to master
+# Run manually only: GitHub → Actions → "iOS Build & Deploy" → Run workflow.
+# Builds the iPhone app in the cloud and uploads it to TestFlight.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - master
-      - "claude/app-store-launch-D7A6U"
-    paths:
-      # Only rebuild when iOS-relevant code changes
-      - "src/**"
-      - "public/**"
-      - "capacitor.config.ts"
-      - "package.json"
 
 jobs:
   deploy:
@@ -29,7 +20,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: ".nvmrc"
+          # Match Vercel / package.json "engines" (24.x)
+          node-version: "24"
           cache: "npm"
 
       - name: Install npm dependencies
@@ -100,12 +92,6 @@ jobs:
           security set-keychain-settings -t 3600 -u build.keychain
           security import certificate.p12 -k build.keychain -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "ci" build.keychain
-
-      # ── 6. CocoaPods ─────────────────────────────────────────────────────────
-      - name: Install CocoaPods
-        run: |
-          gem install cocoapods --no-document
-          cd ios/App && pod install
 
       # ── 7. Build & Upload ────────────────────────────────────────────────────
       - name: Build & Deploy via Fastlane

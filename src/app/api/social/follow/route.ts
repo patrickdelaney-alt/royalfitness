@@ -1,7 +1,8 @@
 // @ts-nocheck
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { safeAuth } from "@/lib/safe-auth";
 import { prisma } from "@/lib/prisma";
+import { pushForEvent } from "@/lib/push-notify";
 
 // POST /api/social/follow - Follow a user (or send follow request if private)
 export async function POST(req: NextRequest) {
@@ -10,6 +11,7 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const actorId = session.user.id;
 
     const { targetUserId } = await req.json();
 
@@ -110,6 +112,9 @@ export async function POST(req: NextRequest) {
             actorId: session.user.id,
           },
         }).catch((err) => console.error("Failed to create follow request notification:", err));
+        after(() =>
+          pushForEvent({ type: "FOLLOW_REQUEST", recipientId: targetUserId, actorId })
+        );
       }
 
       return NextResponse.json(
@@ -135,6 +140,9 @@ export async function POST(req: NextRequest) {
           actorId: session.user.id,
         },
       }).catch((err) => console.error("Failed to create follow notification:", err));
+      after(() =>
+        pushForEvent({ type: "FOLLOW", recipientId: targetUserId, actorId })
+      );
     }
 
     return NextResponse.json(

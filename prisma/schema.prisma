@@ -43,6 +43,7 @@ model User {
 
   stepsEntries   StepsEntry[]
   achievements   UserAchievement[]
+  pushDevices    PushDevice[]
   userStats      UserStats?
 
   notificationsReceived Notification[] @relation("notificationsReceived")
@@ -673,4 +674,24 @@ model WaitlistUser {
 
   @@index([status])
   @@index([createdAt(sort: Desc)])
+}
+
+// ─── PUSH NOTIFICATIONS ──────────────────────────────────────────────────────
+
+// One row per phone that has allowed notifications. The app re-registers on
+// every launch, which refreshes lastSeenAt — used to find people who haven't
+// opened Royal in a while for the win-back reminder.
+model PushDevice {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token         String    @unique
+  platform      String    @default("ios")
+  lastSeenAt    DateTime  @default(now())
+  lastWinbackAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([lastSeenAt])
 }
