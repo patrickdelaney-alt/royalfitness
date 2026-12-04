@@ -526,6 +526,9 @@ html {
 }
 
 /* ── Card hover lift ─────────────────────────────────────────────────────── */
+/* Don't add a transform on .card-hover:active / .card-shell:active: PostCard
+   renders its menus and modals (position: fixed) inside the card, and a
+   transform on the card makes them snap to the card instead of the screen. */
 
 .card-hover {
   transition: border-color 0.3s var(--spring), box-shadow 0.3s var(--spring), transform 0.3s var(--spring);
@@ -537,15 +540,6 @@ html {
     box-shadow: var(--shadow-md);
     transform: translateY(-2px);
   }
-}
-
-/* Touch press feedback: cards sink slightly while pressed, like native iOS */
-.card-hover:active,
-.card-shell:active {
-  transform: scale(0.99);
-}
-.card-shell:has(form):active {
-  transform: none;
 }
 
 /* ── Post type left-border accents ───────────────────────────────────────── */
@@ -626,9 +620,7 @@ html {
     transition: none;
   }
   .card-hover:hover,
-  .card-shell:hover,
-  .card-hover:active,
-  .card-shell:active {
+  .card-shell:hover {
     transform: none;
   }
 
