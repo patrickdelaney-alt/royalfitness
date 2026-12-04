@@ -6,6 +6,7 @@ import OnboardingTopBar from "@/components/onboarding/OnboardingTopBar";
 import RInput from "@/components/onboarding/RInput";
 import RPrimaryBtn from "@/components/onboarding/RPrimaryBtn";
 import RAvatar from "@/components/onboarding/RAvatar";
+import { compressImage } from "@/lib/compress-image";
 
 function getInitials(name: string) {
   return name.trim().split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "?";
@@ -64,8 +65,11 @@ export default function ProfilePage() {
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    // Shrink before upload (same settings as Edit Profile). Without this,
+    // full-size phone photos (~1.5 MB, 3024×4032) were saved as avatars.
+    const toUpload = await compressImage(file, 800, 0.85).catch(() => file);
     const form = new FormData();
-    form.append("file", file);
+    form.append("file", toUpload);
     const res = await fetch("/api/upload", { method: "POST", body: form });
     const data = await res.json();
     if (data.url) setAvatarUrl(data.url);
