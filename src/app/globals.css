@@ -103,6 +103,17 @@
   --font-display: var(--font-display);
 }
 
+/* iOS: remove the grey flash that appears on every tap */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+  Hover effects below are wrapped in @media (hover: hover) and (pointer: fine)
+  so they only run on devices with a mouse. On iPhone, a tap would otherwise
+  "stick" the hover state (cards stay lifted, buttons stay enlarged).
+*/
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -174,15 +185,17 @@ body::before {
   transition: box-shadow 0.4s var(--spring), transform 0.4s var(--spring);
 }
 
-.card-shell:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-4px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .card-shell:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
+  }
 
-/* Auth screens: suppress card-shell hover lift */
-.card-shell:has(form):hover {
-  transform: none;
-  box-shadow: none;
+  /* Auth screens: suppress card-shell hover lift */
+  .card-shell:has(form):hover {
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 .card-core {
@@ -213,7 +226,9 @@ body::before {
   box-shadow: 0 2px 10px rgba(36,63,22,0.22);
   transition: background 0.3s var(--spring), transform 0.3s var(--spring), box-shadow 0.3s var(--spring);
 }
-.btn-primary:hover  { background: var(--brand-mid); transform: scale(1.04); box-shadow: 0 4px 18px rgba(36,63,22,0.28); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover  { background: var(--brand-mid); transform: scale(1.04); box-shadow: 0 4px 18px rgba(36,63,22,0.28); }
+}
 .btn-primary:active { transform: scale(0.97); }
 
 .btn-secondary {
@@ -232,7 +247,9 @@ body::before {
   cursor: pointer;
   transition: background 0.3s var(--spring), border-color 0.3s, transform 0.3s var(--spring);
 }
-.btn-secondary:hover  { background: rgba(36,63,22,0.05); border-color: rgba(36,63,22,0.25); transform: scale(1.03); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover  { background: rgba(36,63,22,0.05); border-color: rgba(36,63,22,0.25); transform: scale(1.03); }
+}
 .btn-secondary:active { transform: scale(0.97); }
 
 .btn-icon {
@@ -247,7 +264,9 @@ body::before {
   flex-shrink: 0;
   transition: transform 0.35s var(--spring);
 }
-.btn-primary:hover .btn-icon { transform: translateX(2px) translateY(-1px) scale(1.08); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover .btn-icon { transform: translateX(2px) translateY(-1px) scale(1.08); }
+}
 
 /* ── Inputs (double-bezel) ───────────────────────────────────────────────── */
 
@@ -365,7 +384,9 @@ input, textarea {
   gap: 32px;
   transition: box-shadow 0.5s var(--spring);
 }
-.nav-pill:hover { box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.7); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-pill:hover { box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.7); }
+}
 
 /* ── Tab Bar (Mobile App) ────────────────────────────────────────────────── */
 
@@ -510,10 +531,21 @@ html {
   transition: border-color 0.3s var(--spring), box-shadow 0.3s var(--spring), transform 0.3s var(--spring);
 }
 
-.card-hover:hover {
-  border-color: rgba(36,63,22,0.18) !important;
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover {
+    border-color: rgba(36,63,22,0.18) !important;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+}
+
+/* Touch press feedback: cards sink slightly while pressed, like native iOS */
+.card-hover:active,
+.card-shell:active {
+  transform: scale(0.99);
+}
+.card-shell:has(form):active {
+  transform: none;
 }
 
 /* ── Post type left-border accents ───────────────────────────────────────── */
@@ -594,7 +626,9 @@ html {
     transition: none;
   }
   .card-hover:hover,
-  .card-shell:hover {
+  .card-shell:hover,
+  .card-hover:active,
+  .card-shell:active {
     transform: none;
   }
 
